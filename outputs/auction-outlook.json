@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "model_version": "auction-outlook 1.0 (2026-11-12): 3-year empirical price range x reserve-clearing rate",
+ "model_version": "auction-outlook 1.0.1 (2026-12-01): 3-year empirical price range x reserve-clearing rate",
  "generated": "2026-12-01",
  "price_as_of": "2026-11-25",
  "latest_price": 48.0,
@@ -12,18 +12,6 @@
  },
  "next_auctions": [
   {
-   "name": "December 2026",
-   "date": "2026-12-01",
-   "floor": 71.0,
-   "weeks_ahead": 1,
-   "p_above_floor": 0.0,
-   "p_clear": 0.0,
-   "p_bids_clear_reserve": 0.688,
-   "price_p10": 45.83,
-   "price_p50": 48.0,
-   "price_p90": 50.27
-  },
-  {
    "name": "March 2027",
    "date": "2027-03-12",
    "floor": 75.0,
@@ -34,6 +22,18 @@
    "price_p10": 37.34,
    "price_p50": 48.0,
    "price_p90": 61.7
+  },
+  {
+   "name": "June 2027",
+   "date": "2027-06-29",
+   "floor": 75.0,
+   "weeks_ahead": 30,
+   "p_above_floor": 0.022,
+   "p_clear": 0.015,
+   "p_bids_clear_reserve": 0.688,
+   "price_p10": 35.16,
+   "price_p50": 48.0,
+   "price_p90": 65.54
   }
  ],
  "fan": [
@@ -164,6 +164,126 @@
    "p50": 48.0,
    "p75": 53.57,
    "p90": 61.7
+  },
+  {
+   "date": "2027-03-19",
+   "p10": 37.17,
+   "p25": 42.65,
+   "p50": 48.0,
+   "p75": 54.02,
+   "p90": 61.98
+  },
+  {
+   "date": "2027-03-26",
+   "p10": 37.04,
+   "p25": 42.2,
+   "p50": 48.0,
+   "p75": 54.59,
+   "p90": 62.21
+  },
+  {
+   "date": "2027-04-02",
+   "p10": 36.99,
+   "p25": 41.62,
+   "p50": 48.0,
+   "p75": 55.36,
+   "p90": 62.28
+  },
+  {
+   "date": "2027-04-09",
+   "p10": 36.81,
+   "p25": 41.59,
+   "p50": 48.0,
+   "p75": 55.4,
+   "p90": 62.59
+  },
+  {
+   "date": "2027-04-16",
+   "p10": 36.51,
+   "p25": 41.22,
+   "p50": 48.0,
+   "p75": 55.9,
+   "p90": 63.11
+  },
+  {
+   "date": "2027-04-23",
+   "p10": 36.47,
+   "p25": 40.94,
+   "p50": 48.0,
+   "p75": 56.28,
+   "p90": 63.18
+  },
+  {
+   "date": "2027-04-30",
+   "p10": 36.23,
+   "p25": 40.6,
+   "p50": 48.0,
+   "p75": 56.75,
+   "p90": 63.6
+  },
+  {
+   "date": "2027-05-07",
+   "p10": 35.64,
+   "p25": 40.57,
+   "p50": 48.0,
+   "p75": 56.79,
+   "p90": 64.66
+  },
+  {
+   "date": "2027-05-14",
+   "p10": 35.72,
+   "p25": 40.39,
+   "p50": 48.0,
+   "p75": 57.04,
+   "p90": 64.5
+  },
+  {
+   "date": "2027-05-21",
+   "p10": 35.56,
+   "p25": 40.1,
+   "p50": 48.0,
+   "p75": 57.46,
+   "p90": 64.8
+  },
+  {
+   "date": "2027-05-28",
+   "p10": 35.41,
+   "p25": 40.25,
+   "p50": 48.0,
+   "p75": 57.24,
+   "p90": 65.06
+  },
+  {
+   "date": "2027-06-04",
+   "p10": 35.23,
+   "p25": 40.15,
+   "p50": 48.0,
+   "p75": 57.39,
+   "p90": 65.41
+  },
+  {
+   "date": "2027-06-11",
+   "p10": 35.16,
+   "p25": 40.3,
+   "p50": 48.0,
+   "p75": 57.18,
+   "p90": 65.54
+  },
+  {
+   "date": "2027-06-18",
+   "p10": 35.16,
+   "p25": 40.13,
+   "p50": 48.0,
+   "p75": 57.41,
+   "p90": 65.54
+  },
+  {
+   "date": "2027-06-25",
+   "p10": 35.16,
+   "p25": 40.29,
+   "p50": 48.0,
+   "p75": 57.19,
+   "p90": 65.54
   }
  ],
  "history": [
@@ -1657,14 +1777,25 @@
    "p_clear_lead": 0.054,
    "cleared": false,
    "outcome": "No valid bids"
+  },
+  {
+   "name": "December 2026",
+   "date": "2026-12-01",
+   "floor": 71.0,
+   "price_lead_before": 51.0,
+   "price_day_before": 48.0,
+   "clearing_price": null,
+   "p_clear_lead": 0.034,
+   "cleared": false,
+   "outcome": "No valid bids"
   }
  ],
  "lead_weeks": 12,
  "scores": {
-  "model": 0.176,
-  "base_rate": 0.28,
-  "above_floor_rule": 0.188,
-  "n": 23
+  "model": 0.168,
+  "base_rate": 0.277,
+  "above_floor_rule": 0.18,
+  "n": 24
  },
  "sources": {
   "prices": "github.com/theecanmole/nzu (public domain)",
@@ -1735,7 +1866,18 @@
    "latest_price": "48.0",
    "p_above_floor": "0.015",
    "p_clear": "0.01",
-   "model": "auction-outlook 1.0 (2026-11-12): 3-year empirical price range x reserve-clearing rate"
+   "model": "auction-outlook 1.0.1 (2026-12-01): 3-year empirical price range x reserve-clearing rate"
+  },
+  {
+   "price_as_of": "2026-11-25",
+   "generated": "2026-12-01",
+   "auction": "June 2027",
+   "auction_date": "2027-06-29",
+   "floor": "75.0",
+   "latest_price": "48.0",
+   "p_above_floor": "0.022",
+   "p_clear": "0.015",
+   "model": "auction-outlook 1.0.1 (2026-12-01): 3-year empirical price range x reserve-clearing rate"
   }
  ]
 }
