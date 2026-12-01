@@ -7,6 +7,7 @@
    and record the change in CHANGELOG.md.
 2. The JSON has the expected structure (schema).
 3. The publishing checks catch stale prices, a missing auction result and a missing auction notice.
+4. A held auction stops being "next" straight away, even while prices lag behind it.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from auction_outlook.checks import check_inputs  # noqa: E402
 from auction_outlook.export import build, load_inputs, validate_schema  # noqa: E402
+from auction_outlook.model import upcoming_settings  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures"
 TODAY = date(2026, 11, 12)
@@ -85,19 +87,36 @@ def test_checks_block_missing_notice():
     assert any("Fewer than two upcoming auctions" in e for e in errors)
 
 
+def test_held_auction_drops_out_while_prices_lag():
+    inp = load_inputs(FIX)   # prices end 30 Oct 2026, before the 1 Dec 2026 auction
+
+    def next_two(today):
+        return list(upcoming_settings(inp, today)["auction_name"].head(2))
+
+    assert next_two(date(2026, 12, 1)) == ["December 2026", "March 2027"]   # auction day, no result yet
+    assert next_two(date(2026, 12, 2)) == ["March 2027", "June 2027"]       # past, even before its result is entered
+    held = inp.auctions.iloc[[-1]].assign(auction_name="December 2026", auction_date=pd.Timestamp("2026-12-01"))
+    inp.auctions = pd.concat([inp.auctions, held], ignore_index=True)
+    assert next_two(date(2026, 12, 1)) == ["March 2027", "June 2027"]       # result entered on the day
+    errors, _ = check_inputs(inp, date(2026, 12, 1))
+    assert not any("Fewer than two upcoming" in e for e in errors)
+
+
 def test_new_result_row_needs_only_the_facts():
     """A results row with just the facts from the results page gets every derived column filled consistently."""
     from auction_outlook import auctions
     _, sett = auctions.load()
     cur = pd.read_csv(auctions.FOLDER / "auctions.csv")
-    new = pd.DataFrame([{"auction_name": "December 2026", "auction_date": "2026-12-01", "units_sold": 0,
+    # The next scheduled auction without a result, so the test keeps working as results are entered
+    nxt = sett[~sett["auction_date"].isin(pd.to_datetime(cur["auction_date"]))].sort_values("auction_date").iloc[0]
+    new = pd.DataFrame([{"auction_name": nxt["auction_name"], "auction_date": nxt["auction_date"], "units_sold": 0,
                          "notice_outcome": "no_bids", "source_url": "https://www.etsauctions.govt.nz/"}])
     full = pd.concat([cur, new], ignore_index=True)
     for c in ["auction_date", "published_date", "settings_published_date", "spot_prev_date"]:
         full[c] = pd.to_datetime(full[c])
     done = auctions.complete(full.sort_values("auction_date").reset_index(drop=True), sett)
-    row = done[done["auction_name"] == "December 2026"].iloc[0]
-    assert row["price_floor"] == 71 and not row["any_units_sold"] and row["outcome"] == "no_bids"
+    row = done[done["auction_name"] == nxt["auction_name"]].iloc[0]
+    assert row["price_floor"] == nxt["price_floor"] and not row["any_units_sold"] and row["outcome"] == "no_bids"
     assert row["units_unsold"] == row["total_auction_units_published"] == row["non_ccr_units"] + row["ccr_units_total"]
     assert pd.notna(row["spot_prev_price"])
     flags = [m for m in auctions.validate(done, sett) if m.startswith("CHECK") and "spot_prev_price" not in m]

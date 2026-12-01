@@ -9,7 +9,7 @@ from datetime import date
 
 import pandas as pd
 
-from auction_outlook.model import Inputs
+from auction_outlook.model import Inputs, upcoming_settings
 
 # The price source updates every one to three weeks, with a longer break over Christmas-January when the market
 # barely trades. Old prices only print a warning; publishing is blocked only if the source looks to have stopped.
@@ -38,7 +38,7 @@ def check_inputs(inp: Inputs, today: date) -> tuple[list[str], list[str]]:
         errors.append(f"No result entered for the {s['auction_name']} auction ({s['auction_date'].date()}). "
                       f"Add it to {CURATED}auctions.csv (see the runbook).")
 
-    ahead = inp.settings[inp.settings["auction_date"] > t].sort_values("auction_date")
+    ahead = upcoming_settings(inp, today)  # the same auctions the outlook will show
     if len(ahead) < 2:
         errors.append(f"Fewer than two upcoming auctions in {CURATED}auction_settings.csv. Add the next auction "
                       f"update notice (date, units, floor, CCR).")

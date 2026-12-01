@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "model_version": "auction-outlook 1.0 (2026-11-12): 3-year empirical price range x reserve-clearing rate",
+ "model_version": "auction-outlook 1.0.1 (2026-12-01): 3-year empirical price range x reserve-clearing rate",
  "price_as_of": "2026-10-30",
  "latest_price": 48.0,
  "model": {

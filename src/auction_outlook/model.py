@@ -1,4 +1,4 @@
-"""The auction-outlook method (frozen: version 1.0, 12 Nov 2026).
+"""The auction-outlook method (frozen: version 1.0.1, 1 Dec 2026; 1.0 estimates unchanged, see CHANGELOG.md).
 
 To change the method: edit it deliberately, bump MODEL_VERSION, regenerate the test expectations
 (tests/test_outlook.py explains how) and record the change in CHANGELOG.md. Every published estimate carries the
@@ -13,12 +13,13 @@ P(auction sells units) = P(price on the day before >= floor known at the time) x
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-MODEL_VERSION = "auction-outlook 1.0 (2026-11-12): 3-year empirical price range x reserve-clearing rate"
+MODEL_VERSION = "auction-outlook 1.0.1 (2026-12-01): 3-year empirical price range x reserve-clearing rate" # updated model version
 QUANTILES = np.round(np.arange(0.05, 0.951, 0.05), 2)  # 19 levels: P5 ... P95
 Z = norm.ppf(QUANTILES)
 WINDOW_WEEKS = 156
@@ -131,13 +132,27 @@ def brier(bt: pd.DataFrame) -> dict[str, float]:
     return out
 
 
-def upcoming(inp: Inputs, n: int = 2) -> pd.DataFrame:
+def upcoming_settings(inp: Inputs, today: date | None = None) -> pd.DataFrame:
+    """Scheduled auctions still to come, soonest first: after the latest price, not yet past and with no result entered.
+
+    Prices arrive a week or two late, so going by the latest price alone would keep a held auction as "next" until
+    prices caught up (added in 1.0.1). The estimates themselves are unchanged.
+    """
+    s = inp.settings
+    keep = s["auction_date"] > inp.weekly.index[-1]
+    if today is not None:
+        keep &= s["auction_date"] >= pd.Timestamp(today)
+    keep &= ~s["auction_date"].isin(inp.auctions["auction_date"])
+    return s[keep].sort_values("auction_date")
+
+
+def upcoming(inp: Inputs, n: int = 2, today: date | None = None) -> pd.DataFrame:
     """Estimates for the next n scheduled auctions from the latest weekly price."""
     w = inp.weekly
     y, origin = w["log_price"].to_numpy(), w.index[-1]
     q = reserve_rate(inp.auctions, origin + pd.Timedelta("1D"))
     rows = []
-    for _, s in inp.settings[inp.settings["auction_date"] > origin].sort_values("auction_date").head(n).iterrows():
+    for _, s in upcoming_settings(inp, today).head(n).iterrows():
         h = max(1, int(round((s["auction_date"] - pd.Timedelta("1D") - origin).days / 7)))
         band = price_band(y, h)[h - 1]
         p_above = prob_above(band, np.log(s["price_floor"]))

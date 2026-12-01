@@ -50,7 +50,7 @@ def build(inp: Inputs, today: date | None = None) -> dict:
     last = inp.daily.sort_values("date").iloc[-1]
     qi = [int(np.argmin(np.abs(QUANTILES - q))) for q in FAN_Q]
 
-    nxt = upcoming(inp, 2)
+    nxt = upcoming(inp, 2, today)
     h_max = int(nxt["weeks_ahead"].max())
     band = np.exp(price_band(y, h_max))[:, qi]
     fan = [{"date": str(idx[-1].date()), **{f"p{int(q * 100)}": _r(np.exp(y[-1])) for q in FAN_Q}}]
