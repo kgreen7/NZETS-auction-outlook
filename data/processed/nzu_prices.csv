@@ -2332,3 +2332,6 @@ date,price,gap_days,log_return,weekend,large_move,era
 2026-11-10,50.0,1,0.04082199452025481,False,False,2021+ (auctions)
 2026-11-12,49.5,2,-0.010050335853501124,False,False,2021+ (auctions)
 2026-11-13,49.5,1,0.0,False,False,2021+ (auctions)
+2026-11-16,50.0,3,0.010050335853501124,False,False,2021+ (auctions)
+2026-11-24,47.5,8,-0.05129329438755059,False,False,2021+ (auctions)
+2026-11-25,48.0,1,0.01047129986729578,False,False,2021+ (auctions)
